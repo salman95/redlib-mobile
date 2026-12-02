@@ -48,7 +48,7 @@ jobs:
           Native Android client for a self-hosted Redlib instance (polak14 fork).
 
           **Install:** download `redlib-mobile-vVERSION.apk` below and open it on your phone.
-          Builds are signed with the same key, so this installs as an update over earlier builds from 1.0.3 on.
+          Releases are signed with the same key, so this installs as an update over v1.0.6 and later.
 
           ### Included
           - Home / Popular / All feeds with sorts, card and compact layouts
