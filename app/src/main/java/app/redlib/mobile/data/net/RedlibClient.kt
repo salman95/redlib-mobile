@@ -4,7 +4,9 @@ import app.redlib.mobile.BuildConfig
 import app.redlib.mobile.data.model.InstanceInfo
 import app.redlib.mobile.data.parser.RedlibParser
 import app.redlib.mobile.data.prefs.SettingsStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.suspendCancellableCoroutine
+import kotlinx.coroutines.withContext
 import okhttp3.Call
 import okhttp3.Callback
 import okhttp3.Cookie
@@ -69,14 +71,17 @@ class RedlibClient(private val settings: SettingsStore) {
         return b.build()
     }
 
-    suspend fun get(url: HttpUrl): FetchResult {
-        val response = okHttp.newCall(Request.Builder().url(url).get().build()).await()
-        return response.use { it.toResult() }
-    }
+    suspend fun get(url: HttpUrl): FetchResult = execute(Request.Builder().url(url).get().build())
 
-    suspend fun post(url: HttpUrl): FetchResult {
-        val request = Request.Builder().url(url).post(FormBody.Builder().build()).build()
-        return okHttp.newCall(request).await().use { it.toResult() }
+    suspend fun post(url: HttpUrl): FetchResult =
+        execute(Request.Builder().url(url).post(FormBody.Builder().build()).build())
+
+    /**
+     * Runs the call and reads the body on the IO dispatcher. Reading a response body is network I/O,
+     * so it must never happen on the main thread (Android throws NetworkOnMainThreadException).
+     */
+    private suspend fun execute(request: Request): FetchResult = withContext(Dispatchers.IO) {
+        okHttp.newCall(request).await().use { it.toResult() }
     }
 
     /** Checks an instance before it is saved, with the credentials typed on the setup screen. */
@@ -86,7 +91,7 @@ class RedlibClient(private val settings: SettingsStore) {
         val request = Request.Builder().url(url).apply {
             if (user.isNotEmpty()) header("Authorization", Credentials.basic(user, password))
         }.build()
-        val result = okHttp.newCall(request).await().use { it.toResult() }
+        val result = execute(request)
         return RedlibParser.parseInstanceInfo(result.html)
             ?: if (result.html.contains("redlib", ignoreCase = true)) InstanceInfo("redlib", "unknown", "")
             else throw IOException("The server answered, but it doesn't look like Redlib")

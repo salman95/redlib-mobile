@@ -6,6 +6,7 @@ import android.os.Build
 import android.os.Environment
 import android.provider.MediaStore
 import android.widget.Toast
+import androidx.annotation.RequiresApi
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -205,13 +206,26 @@ private suspend fun saveImage(context: Context, client: OkHttpClient, url: Strin
         return
     }
     val result = runCatching {
+        withContext(Dispatchers.IO) { downloadToGallery(context, client, url) }
+    }
+    Toast.makeText(
+        context,
+        if (result.isSuccess) "Saved to Pictures/Redlib" else "Save failed: ${result.exceptionOrNull()?.message}",
+        Toast.LENGTH_SHORT,
+    ).show()
+}
+
+/** Runs entirely on the IO dispatcher: request, body read and close are all network I/O. */
+@RequiresApi(Build.VERSION_CODES.Q)
+private suspend fun downloadToGallery(context: Context, client: OkHttpClient, url: String) {
+    run {
         val response = client.newCall(Request.Builder().url(url).build()).await()
         response.use { r ->
             if (!r.isSuccessful) error("HTTP ${r.code}")
             val mime = r.header("Content-Type")?.substringBefore(';') ?: "image/jpeg"
             val ext = when (mime) { "image/png" -> "png"; "image/gif" -> "gif"; "image/webp" -> "webp"; else -> "jpg" }
             val name = url.substringBefore('?').substringAfterLast('/').substringBeforeLast('.').ifBlank { "image" }
-            withContext(Dispatchers.IO) {
+            run {
                 val values = ContentValues().apply {
                     put(MediaStore.Images.Media.DISPLAY_NAME, "$name.$ext")
                     put(MediaStore.Images.Media.MIME_TYPE, mime)
@@ -223,9 +237,4 @@ private suspend fun saveImage(context: Context, client: OkHttpClient, url: Strin
             }
         }
     }
-    Toast.makeText(
-        context,
-        if (result.isSuccess) "Saved to Pictures/Redlib" else "Save failed: ${result.exceptionOrNull()?.message}",
-        Toast.LENGTH_SHORT,
-    ).show()
 }
