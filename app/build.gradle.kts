@@ -4,6 +4,9 @@ plugins {
     alias(libs.plugins.kotlin.compose)
 }
 
+val keystorePassword: String? = System.getenv("REDLIB_KEYSTORE_PASSWORD")?.takeIf { it.isNotBlank() }
+    ?: (findProperty("redlibKeystorePassword") as String?)?.takeIf { it.isNotBlank() }
+
 android {
     namespace = "app.redlib.mobile"
     compileSdk = 35
@@ -18,14 +21,17 @@ android {
         versionName = "1.0.$buildNumber"
     }
 
-    // One fixed key for every build (local and CI), so new APKs install over old ones.
-    // It lives in this private repo; anyone with repo access can sign builds with it.
-    signingConfigs {
-        create("shared") {
-            storeFile = file("signing/redlib.jks")
-            storePassword = "redlibmobile"
-            keyAlias = "redlib"
-            keyPassword = "redlibmobile"
+    // One fixed key for official builds, so new APKs install over old ones. The keystore is in the
+    // repo but encrypted; its password comes from the REDLIB_KEYSTORE_PASSWORD secret (CI) or the
+    // redlibKeystorePassword Gradle property (local). Without it, builds use the debug key.
+    if (keystorePassword != null) {
+        signingConfigs {
+            create("shared") {
+                storeFile = file("signing/redlib.jks")
+                storePassword = keystorePassword
+                keyAlias = "redlib"
+                keyPassword = keystorePassword
+            }
         }
     }
 
@@ -34,10 +40,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            signingConfig = signingConfigs.getByName("shared")
+            signingConfig = signingConfigs.getByName(if (keystorePassword != null) "shared" else "debug")
         }
         debug {
-            signingConfig = signingConfigs.getByName("shared")
+            if (keystorePassword != null) signingConfig = signingConfigs.getByName("shared")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }

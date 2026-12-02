@@ -18,10 +18,23 @@ jobs:
 
       - uses: gradle/actions/setup-gradle@v4
 
+      # Official builds must be signed with the release key so they install as updates.
+      - name: Check signing secret
+        if: github.repository == 'salman95/redlib-mobile' && github.event_name != 'pull_request'
+        env:
+          PW: ${{ secrets.REDLIB_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$PW" ]; then
+            echo "::error::REDLIB_KEYSTORE_PASSWORD secret is missing (Settings > Secrets and variables > Actions)."
+            exit 1
+          fi
+
       - name: Unit tests
         run: ./gradlew testDebugUnitTest
 
       - name: Build APKs
+        env:
+          REDLIB_KEYSTORE_PASSWORD: ${{ secrets.REDLIB_KEYSTORE_PASSWORD }}
         run: ./gradlew assembleDebug assembleRelease
 
       - uses: actions/upload-artifact@v4
