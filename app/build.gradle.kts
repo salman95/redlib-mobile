@@ -12,8 +12,21 @@ android {
         applicationId = "app.redlib.mobile"
         minSdk = 26
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0"
+        // CI builds count up automatically so each APK installs as an update over the last one.
+        val buildNumber = System.getenv("GITHUB_RUN_NUMBER")?.toIntOrNull() ?: 1
+        versionCode = buildNumber
+        versionName = "1.0.$buildNumber"
+    }
+
+    // One fixed key for every build (local and CI), so new APKs install over old ones.
+    // It lives in this private repo; anyone with repo access can sign builds with it.
+    signingConfigs {
+        create("shared") {
+            storeFile = file("signing/redlib.jks")
+            storePassword = "redlibmobile"
+            keyAlias = "redlib"
+            keyPassword = "redlibmobile"
+        }
     }
 
     buildTypes {
@@ -21,11 +34,10 @@ android {
             isMinifyEnabled = true
             isShrinkResources = true
             proguardFiles(getDefaultProguardFile("proguard-android-optimize.txt"), "proguard-rules.pro")
-            // Signed with the debug key so `assembleRelease` produces an installable APK out of the box.
-            // Replace with your own signing config if you plan to distribute it.
-            signingConfig = signingConfigs.getByName("debug")
+            signingConfig = signingConfigs.getByName("shared")
         }
         debug {
+            signingConfig = signingConfigs.getByName("shared")
             applicationIdSuffix = ".debug"
             versionNameSuffix = "-debug"
         }

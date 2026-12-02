@@ -53,9 +53,8 @@ adb install app/build/outputs/apk/debug/app-debug.apk
 Push this folder to a GitHub repository. The included workflow (`.github/workflows/build.yml`) runs the tests and
 builds debug and release APKs. Download them from the run's **Artifacts**.
 
-> The release build is signed with the debug key so it installs straight away. CI builds generate a new debug
-> key each run, so you may need to uninstall before installing a build from a different machine. For a stable
-> signature, add your own keystore and a `signingConfig`.
+> Every build is signed with the same key (`app/signing/redlib.jks`) and gets a higher version number, so each
+> new APK installs as an update over the previous one. Keep the repo private: the key and its password are in it.
 
 ## Connecting to your instance
 
