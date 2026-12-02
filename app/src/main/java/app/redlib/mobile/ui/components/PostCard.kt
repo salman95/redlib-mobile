@@ -122,8 +122,14 @@ fun PostMediaPreview(post: Post, settings: AppSettings, openPost: () -> Unit) {
             }
         }
         PostType.VIDEO, PostType.GIF -> post.video?.let { video ->
+            val isActive = LocalAutoplayKey.current == "p_${post.id}"
+            val openFullscreen = { navigator.openMedia(MediaRequest.Video(video, loop = post.type == PostType.GIF)) }
             SensitiveGate(hidden, post.sensitiveLabel(), "vid_${post.id}") { blurred ->
-                VideoPoster(video, blurred, onClick = { navigator.openMedia(MediaRequest.Video(video, loop = post.type == PostType.GIF)) })
+                if (isActive && !blurred) {
+                    InlineFeedVideo(video, startMuted = settings.startMuted, onClick = openFullscreen)
+                } else {
+                    VideoPoster(video, blurred, onClick = openFullscreen)
+                }
             }
         }
         PostType.GALLERY -> SensitiveGate(hidden, post.sensitiveLabel(), "gal_${post.id}") { blurred ->

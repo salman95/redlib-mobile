@@ -11,6 +11,7 @@ import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.rememberUpdatedState
@@ -53,11 +54,15 @@ fun FeedList(
             .collect { loadMore() }
     }
 
+    val autoplayAllowed = rememberAutoplayAllowed(settings)
+    val activeVideo by rememberActiveVideoKey(listState, state.items)
+
     PullToRefreshBox(
         isRefreshing = state.isRefreshing,
         onRefresh = onRefresh,
         modifier = modifier.fillMaxSize().padding(top = padding.calculateTopPadding()),
     ) {
+        CompositionLocalProvider(LocalAutoplayKey provides if (autoplayAllowed) activeVideo else null) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -81,6 +86,7 @@ fun FeedList(
                     state.endReached -> item(key = "end") { EmptyState("You've reached the end") }
                 }
             }
+        }
         }
     }
 }

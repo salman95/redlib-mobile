@@ -24,6 +24,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
+import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -80,8 +81,9 @@ fun MediaViewer(request: MediaRequest, onDismiss: () -> Unit) {
             when (request) {
                 is MediaRequest.Images -> ImageGallery(request.items, request.startIndex, onDismiss)
                 is MediaRequest.Video -> {
-                    VideoPlayer(request.video, Modifier.fillMaxSize().navigationBarsPadding(), autoplay = true, loop = request.loop)
-                    IconButton(onClick = onDismiss, modifier = Modifier.statusBarsPadding().padding(4.dp)) {
+                    // Fullscreen starts with sound on; the speaker button (top-left) mutes it.
+                    VideoPlayer(request.video, Modifier.fillMaxSize().systemBarsPadding(), autoplay = true, loop = request.loop, startMuted = false)
+                    IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)) {
                         Icon(Icons.Filled.Close, "Close", tint = Color.White)
                     }
                 }

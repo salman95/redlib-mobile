@@ -79,6 +79,7 @@ import app.redlib.mobile.ui.components.Stat
 import app.redlib.mobile.ui.components.VideoPlayer
 import app.redlib.mobile.ui.components.VideoPoster
 import app.redlib.mobile.ui.components.isHiddenMedia
+import app.redlib.mobile.ui.components.rememberAutoplayAllowed
 import app.redlib.mobile.ui.components.sortLabel
 import app.redlib.mobile.ui.nav.LocalAppContainer
 import app.redlib.mobile.ui.nav.LocalNavigator
@@ -266,12 +267,19 @@ private fun DetailMedia(post: Post, settings: AppSettings) {
             }
         }
         PostType.VIDEO, PostType.GIF -> post.video?.let { video ->
-            var playing by rememberSaveable(post.id) { mutableStateOf(false) }
+            val autoplay = rememberAutoplayAllowed(settings)
+            var playing by rememberSaveable(post.id) { mutableStateOf(autoplay) }
             val ratio = if (video.width > 0 && video.height > 0) video.width.toFloat() / video.height else 16f / 9f
             SensitiveGate(hidden, label, "d_vid_${post.id}") { blurred ->
                 if (playing && !blurred) {
                     Box(Modifier.fillMaxWidth().aspectRatio(ratio.coerceIn(0.56f, 2.4f)).background(Color.Black)) {
-                        VideoPlayer(video, Modifier.fillMaxSize(), autoplay = true, loop = post.type == PostType.GIF)
+                        VideoPlayer(
+                            video,
+                            Modifier.fillMaxSize(),
+                            autoplay = true,
+                            loop = post.type == PostType.GIF,
+                            startMuted = settings.startMuted,
+                        )
                         IconButton(
                             onClick = { playing = false; navigator.openMedia(MediaRequest.Video(video, post.type == PostType.GIF)) },
                             modifier = Modifier.align(Alignment.TopEnd),

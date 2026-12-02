@@ -10,6 +10,8 @@ enum class ThemeMode { SYSTEM, LIGHT, DARK }
 
 enum class PostLayout { CARD, COMPACT }
 
+enum class AutoplayMode { OFF, WIFI, ALWAYS }
+
 data class AppSettings(
     val instanceUrl: String = "",
     val authUser: String = "",
@@ -24,6 +26,8 @@ data class AppSettings(
     val defaultSort: String = "hot",
     val commentSort: String = "confidence",
     val inAppBrowser: Boolean = true,
+    val autoplay: AutoplayMode = AutoplayMode.WIFI,
+    val startMuted: Boolean = true,
     val subscriptions: List<String> = emptyList(),
     val filters: List<String> = emptyList(),
 ) {
@@ -105,6 +109,8 @@ class SettingsStore(context: Context) {
             defaultSort = prefs.getString("default_sort", d.defaultSort) ?: d.defaultSort,
             commentSort = prefs.getString("comment_sort", d.commentSort) ?: d.commentSort,
             inAppBrowser = prefs.getBoolean("in_app_browser", d.inAppBrowser),
+            autoplay = enumValueOrDefault(prefs.getString("autoplay", null), d.autoplay),
+            startMuted = prefs.getBoolean("start_muted", d.startMuted),
             subscriptions = splitList(prefs.getString("subscriptions", "")),
             filters = splitList(prefs.getString("filters", "")),
         )
@@ -125,6 +131,8 @@ class SettingsStore(context: Context) {
             .putString("default_sort", s.defaultSort)
             .putString("comment_sort", s.commentSort)
             .putBoolean("in_app_browser", s.inAppBrowser)
+            .putString("autoplay", s.autoplay.name)
+            .putBoolean("start_muted", s.startMuted)
             .putString("subscriptions", s.subscriptions.joinToString("+"))
             .putString("filters", s.filters.joinToString("+"))
             .apply()

@@ -45,6 +45,7 @@ import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import app.redlib.mobile.BuildConfig
 import app.redlib.mobile.data.prefs.AppSettings
+import app.redlib.mobile.data.prefs.AutoplayMode
 import app.redlib.mobile.data.prefs.PostLayout
 import app.redlib.mobile.data.prefs.SettingsStore
 import app.redlib.mobile.data.prefs.ThemeMode
@@ -57,7 +58,7 @@ import app.redlib.mobile.ui.nav.LocalAppContainer
 import app.redlib.mobile.ui.nav.LocalNavigator
 import kotlinx.coroutines.launch
 
-private enum class SettingsDialog { INSTANCE, LOGIN, THEME, LAYOUT, SORT, COMMENT_SORT, IMPORT, FILTERS }
+private enum class SettingsDialog { AUTOPLAY, INSTANCE, LOGIN, THEME, LAYOUT, SORT, COMMENT_SORT, IMPORT, FILTERS }
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -108,6 +109,19 @@ fun SettingsScreen() {
                 SettingRow("Post layout", if (s.layout == PostLayout.CARD) "Cards" else "Compact list") { dialog = SettingsDialog.LAYOUT }
             }
 
+            item { SectionHeader("Video") }
+            item {
+                SettingRow(
+                    "Autoplay videos",
+                    when (s.autoplay) {
+                        AutoplayMode.OFF -> "Off"
+                        AutoplayMode.WIFI -> "On Wi-Fi only"
+                        AutoplayMode.ALWAYS -> "Always"
+                    },
+                ) { dialog = SettingsDialog.AUTOPLAY }
+            }
+            item { SwitchRow("Start videos muted", "Tap the speaker icon on a video to unmute", s.startMuted) { v -> store.update { it.copy(startMuted = v) } } }
+
             item { SectionHeader("Content") }
             item { SwitchRow("Show NSFW content", "Asks your instance to include NSFW posts", s.showNsfw) { v -> store.update { it.copy(showNsfw = v) } } }
             item { SwitchRow("Blur NSFW media", null, s.blurNsfw) { v -> store.update { it.copy(blurNsfw = v) } } }
@@ -154,6 +168,12 @@ fun SettingsScreen() {
             store.update { it.copy(authUser = user, authPassword = pass) }
             dialog = null
         }
+        SettingsDialog.AUTOPLAY -> ChoiceDialog(
+            "Autoplay videos",
+            listOf(AutoplayMode.OFF to "Off", AutoplayMode.WIFI to "On Wi-Fi only", AutoplayMode.ALWAYS to "Always"),
+            s.autoplay,
+            onDismiss = { dialog = null },
+        ) { v -> store.update { it.copy(autoplay = v) }; dialog = null }
         SettingsDialog.THEME -> ChoiceDialog(
             "Theme",
             listOf(ThemeMode.SYSTEM to "Follow system", ThemeMode.LIGHT to "Light", ThemeMode.DARK to "Dark"),
