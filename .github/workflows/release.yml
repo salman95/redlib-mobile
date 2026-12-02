@@ -1,0 +1,67 @@
+name: Release APK
+
+# Publishes the APK from an existing successful "Build APK" run as a GitHub release,
+# so the release contains exactly the file that was already built and tested.
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        description: "Build APK run ID to publish (blank = latest successful build on main)"
+        required: false
+        default: ""
+
+permissions:
+  contents: write
+  actions: read
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+      GH_REPO: ${{ github.repository }}
+    steps:
+      - name: Pick the build run
+        id: run
+        run: |
+          RUN_ID="${{ inputs.run_id }}"
+          if [ -z "$RUN_ID" ]; then
+            RUN_ID=$(gh run list --workflow build.yml --branch main --status success --limit 1 --json databaseId --jq '.[0].databaseId')
+          fi
+          NUMBER=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq .run_number)
+          SHA=$(gh api "repos/$GH_REPO/actions/runs/$RUN_ID" --jq .head_sha)
+          echo "id=$RUN_ID" >> "$GITHUB_OUTPUT"
+          echo "version=1.0.$NUMBER" >> "$GITHUB_OUTPUT"
+          echo "sha=$SHA" >> "$GITHUB_OUTPUT"
+
+      - name: Download its APKs
+        run: |
+          gh run download "${{ steps.run.outputs.id }}" -n redlib-mobile-apks -D out
+          find out -name '*.apk'
+          cp "$(find out -path '*release*' -name '*.apk' | head -1)" "redlib-mobile-v${{ steps.run.outputs.version }}.apk"
+          cp "$(find out -path '*debug*' -name '*.apk' | head -1)" "redlib-mobile-v${{ steps.run.outputs.version }}-debug.apk"
+
+      - name: Create the release
+        run: |
+          V="${{ steps.run.outputs.version }}"
+          cat > notes.md <<'EOF'
+          Native Android client for a self-hosted Redlib instance (polak14 fork).
+
+          **Install:** download `redlib-mobile-vVERSION.apk` below and open it on your phone.
+          Builds are signed with the same key, so this installs as an update over earlier builds from 1.0.3 on.
+
+          ### Included
+          - Home / Popular / All feeds with sorts, card and compact layouts
+          - Posts with images, galleries, video (HLS with audio), links, polls and rich text
+          - Threaded, collapsible comments with "continue thread" and "load more"
+          - Subreddits, user profiles, search, local subscriptions and filters
+          - Video autoplay (Off / Wi-Fi only / Always) with mute and unmute
+          - Fullscreen media viewer with zoom and save
+          EOF
+          sed -i "s/VERSION/$V/g" notes.md
+          gh release create "v$V" \
+            "redlib-mobile-v$V.apk" "redlib-mobile-v$V-debug.apk" \
+            --target "${{ steps.run.outputs.sha }}" \
+            --title "Redlib Mobile v$V" \
+            --notes-file notes.md \
+            --latest
