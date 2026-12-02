@@ -13,6 +13,7 @@ No account, no ads, no tracking, and your phone never talks to Reddit.
 [![Latest release](https://img.shields.io/github/v/release/salman95/redlib-mobile?label=download&color=c8323f)](https://github.com/salman95/redlib-mobile/releases/latest)
 ![Android 8.0+](https://img.shields.io/badge/Android-8.0%2B-3ddc84?logo=android&logoColor=white)
 ![Kotlin + Jetpack Compose](https://img.shields.io/badge/Kotlin-Jetpack%20Compose-7f52ff?logo=kotlin&logoColor=white)
+[![License: AGPL-3.0](https://img.shields.io/badge/license-AGPL--3.0-blue)](LICENSE)
 
 </div>
 
@@ -121,6 +122,10 @@ Stack: Kotlin · Jetpack Compose (Material 3) · Navigation Compose · OkHttp ·
 - **HTML parsing.** A major Redlib template change could need a parser update. The test fixtures in
   `app/src/test/resources/fixtures` document the markup the app expects. Issues and PRs welcome.
 - Feed gallery previews use Redlib's thumbnail. Open the post for full images.
+
+## License
+
+[GNU Affero General Public License v3.0 only](LICENSE), the same license as Redlib.
 
 ## Disclaimer
 
