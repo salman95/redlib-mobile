@@ -65,46 +65,49 @@ fun CommentRow(comment: Comment, collapsed: Boolean, onToggle: () -> Unit) {
         verticalArrangement = Arrangement.spacedBy(4.dp),
     ) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            val nameColor = when {
-                comment.distinguished == "admin" -> AdminColor
-                comment.distinguished == "moderator" -> ModColor
-                comment.isOp -> colors.primary
-                else -> colors.onSurface
-            }
-            Text(
-                if (comment.isDeletedAuthor) "[deleted]" else comment.author,
-                Modifier
-                    .clip(RoundedCornerShape(4.dp))
-                    .then(if (comment.isDeletedAuthor) Modifier else Modifier.clickable { navigator.openUser(comment.author) }),
-                style = MaterialTheme.typography.labelLarge,
-                fontWeight = FontWeight.SemiBold,
-                color = nameColor,
-                maxLines = 1,
-            )
-            if (comment.isOp) Badge("OP", colors.primary)
-            if (comment.distinguished == "moderator") Badge("MOD", ModColor)
-            if (comment.distinguished == "admin") Badge("ADMIN", AdminColor)
-            comment.authorFlair?.let {
-                Spacer(Modifier.width(6.dp))
+            // Left group takes all free space, so the score below is always flush right.
+            Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically) {
+                val nameColor = when {
+                    comment.distinguished == "admin" -> AdminColor
+                    comment.distinguished == "moderator" -> ModColor
+                    comment.isOp -> colors.primary
+                    else -> colors.onSurface
+                }
                 Text(
-                    it,
-                    Modifier.weight(1f, fill = false),
-                    style = MaterialTheme.typography.labelSmall,
+                    if (comment.isDeletedAuthor) "[deleted]" else comment.author,
+                    Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .then(if (comment.isDeletedAuthor) Modifier else Modifier.clickable { navigator.openUser(comment.author) }),
+                    style = MaterialTheme.typography.labelLarge,
+                    fontWeight = FontWeight.SemiBold,
+                    color = nameColor,
+                    maxLines = 1,
+                )
+                if (comment.isOp) Badge("OP", colors.primary)
+                if (comment.distinguished == "moderator") Badge("MOD", ModColor)
+                if (comment.distinguished == "admin") Badge("ADMIN", AdminColor)
+                comment.authorFlair?.let {
+                    Spacer(Modifier.width(6.dp))
+                    Text(
+                        it,
+                        Modifier.weight(1f, fill = false),
+                        style = MaterialTheme.typography.labelSmall,
+                        color = colors.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+                Text(
+                    buildString {
+                        append(" · ").append(comment.relativeTime)
+                        if (comment.edited != null) append(" · edited")
+                    },
+                    style = MaterialTheme.typography.labelMedium,
                     color = colors.onSurfaceVariant,
                     maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
                 )
             }
-            Text(
-                buildString {
-                    append(" · ").append(comment.relativeTime)
-                    if (comment.edited != null) append(" · edited")
-                },
-                style = MaterialTheme.typography.labelMedium,
-                color = colors.onSurfaceVariant,
-                maxLines = 1,
-            )
-            Spacer(Modifier.weight(1f))
+            Spacer(Modifier.width(8.dp))
             if (collapsed) {
                 val hiddenCount = comment.descendantCount()
                 if (hiddenCount > 0) {

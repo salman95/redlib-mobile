@@ -24,7 +24,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.statusBarsPadding
-import androidx.compose.foundation.layout.systemBarsPadding
 import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.material.icons.Icons
@@ -58,6 +57,18 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.displayCutout
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.tappableElement
+import androidx.compose.foundation.layout.union
+import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.window.DialogWindowProvider
+import androidx.core.view.WindowCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.WindowInsetsControllerCompat
 import app.redlib.mobile.data.model.GalleryItem
 import app.redlib.mobile.data.net.await
 import app.redlib.mobile.ui.components.VideoPlayer
@@ -81,14 +92,47 @@ fun MediaViewer(request: MediaRequest, onDismiss: () -> Unit) {
             when (request) {
                 is MediaRequest.Images -> ImageGallery(request.items, request.startIndex, onDismiss)
                 is MediaRequest.Video -> {
+                    ImmersiveSystemBars()
                     // Fullscreen starts with sound on; the speaker button (top-left) mutes it.
-                    VideoPlayer(request.video, Modifier.fillMaxSize().systemBarsPadding(), autoplay = true, loop = request.loop, startMuted = false)
-                    IconButton(onClick = onDismiss, modifier = Modifier.align(Alignment.TopEnd).statusBarsPadding().padding(4.dp)) {
+                    // Padding keeps the controls clear of the status bar, nav bar or taskbar
+                    // whenever they are showing (e.g. after a swipe from the edge).
+                    VideoPlayer(
+                        request.video,
+                        Modifier.fillMaxSize().windowInsetsPadding(
+                            WindowInsets.systemBars.union(WindowInsets.tappableElement).union(WindowInsets.displayCutout),
+                        ),
+                        autoplay = true,
+                        loop = request.loop,
+                        startMuted = false,
+                        startPositionMs = request.startPositionMs,
+                    )
+                    IconButton(
+                        onClick = onDismiss,
+                        modifier = Modifier.align(Alignment.TopEnd).windowInsetsPadding(
+                            WindowInsets.systemBars.union(WindowInsets.tappableElement).union(WindowInsets.displayCutout),
+                        ).padding(4.dp),
+                    ) {
                         Icon(Icons.Filled.Close, "Close", tint = Color.White)
                     }
                 }
             }
         }
+    }
+}
+
+/**
+ * Hides the status and navigation bars (and the taskbar on tablets/foldables) while the
+ * fullscreen video is open, like a normal video player. A swipe from the edge shows them briefly.
+ */
+@Composable
+private fun ImmersiveSystemBars() {
+    val view = LocalView.current
+    DisposableEffect(view) {
+        val window = (view.parent as? DialogWindowProvider)?.window
+        val controller = window?.let { WindowCompat.getInsetsController(it, view) }
+        controller?.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller?.hide(WindowInsetsCompat.Type.systemBars())
+        onDispose { controller?.show(WindowInsetsCompat.Type.systemBars()) }
     }
 }
 

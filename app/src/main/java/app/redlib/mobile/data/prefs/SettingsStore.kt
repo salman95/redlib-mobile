@@ -28,6 +28,8 @@ data class AppSettings(
     val inAppBrowser: Boolean = true,
     val autoplay: AutoplayMode = AutoplayMode.WIFI,
     val startMuted: Boolean = true,
+    /** Feed videos show play/pause, seek and a fullscreen button; off = tap opens fullscreen. */
+    val inlineVideoControls: Boolean = true,
     val subscriptions: List<String> = emptyList(),
     val filters: List<String> = emptyList(),
 ) {
@@ -111,6 +113,7 @@ class SettingsStore(context: Context) {
             inAppBrowser = prefs.getBoolean("in_app_browser", d.inAppBrowser),
             autoplay = enumValueOrDefault(prefs.getString("autoplay", null), d.autoplay),
             startMuted = prefs.getBoolean("start_muted", d.startMuted),
+            inlineVideoControls = prefs.getBoolean("inline_video_controls", d.inlineVideoControls),
             subscriptions = splitList(prefs.getString("subscriptions", "")),
             filters = splitList(prefs.getString("filters", "")),
         )
@@ -133,6 +136,7 @@ class SettingsStore(context: Context) {
             .putBoolean("in_app_browser", s.inAppBrowser)
             .putString("autoplay", s.autoplay.name)
             .putBoolean("start_muted", s.startMuted)
+            .putBoolean("inline_video_controls", s.inlineVideoControls)
             .putString("subscriptions", s.subscriptions.joinToString("+"))
             .putString("filters", s.filters.joinToString("+"))
             .apply()

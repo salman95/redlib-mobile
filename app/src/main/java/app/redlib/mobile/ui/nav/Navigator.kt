@@ -37,7 +37,8 @@ object Routes {
 
 sealed interface MediaRequest {
     data class Images(val items: List<GalleryItem>, val startIndex: Int = 0) : MediaRequest
-    data class Video(val video: VideoMedia, val loop: Boolean) : MediaRequest
+    /** [startPositionMs] lets fullscreen continue from where an inline player was. */
+    data class Video(val video: VideoMedia, val loop: Boolean, val startPositionMs: Long = 0L) : MediaRequest
 }
 
 class AppNavigator(

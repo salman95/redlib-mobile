@@ -121,6 +121,13 @@ fun SettingsScreen() {
                 ) { dialog = SettingsDialog.AUTOPLAY }
             }
             item { SwitchRow("Start videos muted", "Tap the speaker icon on a video to unmute", s.startMuted) { v -> store.update { it.copy(startMuted = v) } } }
+            item {
+                SwitchRow(
+                    "Video controls in feeds",
+                    if (s.inlineVideoControls) "Play/pause, seek and a fullscreen button on feed videos" else "Tapping a feed video opens it fullscreen",
+                    s.inlineVideoControls,
+                ) { v -> store.update { it.copy(inlineVideoControls = v) } }
+            }
 
             item { SectionHeader("Content") }
             item { SwitchRow("Show NSFW content", "Asks your instance to include NSFW posts", s.showNsfw) { v -> store.update { it.copy(showNsfw = v) } } }

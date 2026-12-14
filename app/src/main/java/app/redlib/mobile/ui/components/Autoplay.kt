@@ -74,9 +74,20 @@ fun rememberActiveVideoKey(listState: LazyListState, items: List<FeedItem>): Sta
     }
 }
 
-/** Muted, looping, control-less player shown in feeds; taps open the fullscreen viewer. */
+/**
+ * Player shown inside feed cards. With [showControls] it has play/pause, seek and a fullscreen
+ * button; without, taps go to [onClick] (open fullscreen).
+ */
 @Composable
-fun InlineFeedVideo(video: VideoMedia, startMuted: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
+fun InlineFeedVideo(
+    video: VideoMedia,
+    startMuted: Boolean,
+    showControls: Boolean,
+    loop: Boolean,
+    modifier: Modifier = Modifier,
+    onClick: (() -> Unit)? = null,
+    onFullscreen: ((positionMs: Long) -> Unit)? = null,
+) {
     val ratio = if (video.width > 0 && video.height > 0) video.width.toFloat() / video.height else 16f / 9f
     Box(
         modifier
@@ -91,10 +102,11 @@ fun InlineFeedVideo(video: VideoMedia, startMuted: Boolean, onClick: () -> Unit,
             video = video,
             modifier = Modifier.fillMaxSize(),
             autoplay = true,
-            loop = true, // feed previews loop, like other Reddit clients
+            loop = loop,
             startMuted = startMuted,
-            showControls = false,
-            onClick = onClick,
+            showControls = showControls,
+            onClick = if (showControls) null else onClick,
+            onFullscreen = if (showControls) onFullscreen else null,
         )
     }
 }

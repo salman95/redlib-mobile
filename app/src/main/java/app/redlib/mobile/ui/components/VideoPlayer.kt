@@ -53,6 +53,9 @@ import app.redlib.mobile.data.model.VideoMedia
  * @param startMuted initial mute state; the speaker button toggles it.
  * @param showControls full transport controls (seek bar etc.). Off for inline feed autoplay.
  * @param onClick when set (feed mode), taps go here instead of to the player.
+ * @param startPositionMs where to start, e.g. when an inline video is continued fullscreen.
+ * @param onFullscreen when set, a fullscreen button appears in the bottom control bar; it receives
+ *   the current position and the inline player pauses.
  */
 @OptIn(UnstableApi::class)
 @Composable
@@ -64,6 +67,8 @@ fun VideoPlayer(
     startMuted: Boolean = false,
     showControls: Boolean = true,
     onClick: (() -> Unit)? = null,
+    startPositionMs: Long = 0L,
+    onFullscreen: ((positionMs: Long) -> Unit)? = null,
 ) {
     val context = LocalContext.current
     val okHttp = remember { (context.applicationContext as RedlibApp).container.client.okHttp }
@@ -74,7 +79,7 @@ fun VideoPlayer(
             .setMediaSourceFactory(DefaultMediaSourceFactory(OkHttpDataSource.Factory(okHttp)))
             .build()
             .apply {
-                setMediaItem(firstItem(video))
+                setMediaItem(firstItem(video), startPositionMs.coerceAtLeast(0L))
                 repeatMode = if (loop) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
                 volume = if (startMuted) 0f else 1f
                 playWhenReady = autoplay
@@ -119,6 +124,8 @@ fun VideoPlayer(
         onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
+    val fullscreenCallback by rememberUpdatedState(onFullscreen)
+
     Box(modifier) {
         AndroidView(
             factory = { ctx ->
@@ -127,6 +134,18 @@ fun VideoPlayer(
                     layoutParams = ViewGroup.LayoutParams(ViewGroup.LayoutParams.MATCH_PARENT, ViewGroup.LayoutParams.MATCH_PARENT)
                     useController = showControls
                     setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                    // Single videos: rewind/fast-forward are useful, previous/next are not.
+                    setShowPreviousButton(false)
+                    setShowNextButton(false)
+                    if (onFullscreen != null) {
+                        val view = this
+                        setFullscreenButtonClickListener { _ ->
+                            val position = player.currentPosition
+                            player.pause()
+                            view.setFullscreenButtonState(false) // inline player stays "not fullscreen"
+                            fullscreenCallback?.invoke(position)
+                        }
+                    }
                     this.player = player
                 }
             },

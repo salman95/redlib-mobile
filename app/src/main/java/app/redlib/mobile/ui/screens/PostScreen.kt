@@ -279,13 +279,10 @@ private fun DetailMedia(post: Post, settings: AppSettings) {
                             autoplay = true,
                             loop = post.type == PostType.GIF,
                             startMuted = settings.startMuted,
+                            onFullscreen = { pos ->
+                                navigator.openMedia(MediaRequest.Video(video, post.type == PostType.GIF, pos))
+                            },
                         )
-                        IconButton(
-                            onClick = { playing = false; navigator.openMedia(MediaRequest.Video(video, post.type == PostType.GIF)) },
-                            modifier = Modifier.align(Alignment.TopEnd),
-                        ) {
-                            Icon(Icons.Outlined.Fullscreen, "Fullscreen", tint = Color.White)
-                        }
                     }
                 } else {
                     VideoPoster(video, blurred, onClick = { playing = true })

@@ -41,6 +41,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.blur
@@ -123,12 +124,32 @@ fun PostMediaPreview(post: Post, settings: AppSettings, openPost: () -> Unit) {
         }
         PostType.VIDEO, PostType.GIF -> post.video?.let { video ->
             val isActive = LocalAutoplayKey.current == "p_${post.id}"
-            val openFullscreen = { navigator.openMedia(MediaRequest.Video(video, loop = post.type == PostType.GIF)) }
+            val isGif = post.type == PostType.GIF
+            // Set when the user taps play themselves (autoplay off, or not the centred video).
+            var userStarted by rememberSaveable(post.id) { mutableStateOf(false) }
+            val openFullscreen: (Long) -> Unit = { pos -> navigator.openMedia(MediaRequest.Video(video, isGif, pos)) }
+            val controls = settings.inlineVideoControls
             SensitiveGate(hidden, post.sensitiveLabel(), "vid_${post.id}") { blurred ->
-                if (isActive && !blurred) {
-                    InlineFeedVideo(video, startMuted = settings.startMuted, onClick = openFullscreen)
-                } else {
-                    VideoPoster(video, blurred, onClick = openFullscreen)
+                when {
+                    blurred -> VideoPoster(video, blurred = true, onClick = {})
+                    controls && (isActive || userStarted) -> InlineFeedVideo(
+                        video,
+                        // Autoplay starts muted (per setting); a deliberate tap starts with sound.
+                        startMuted = if (userStarted && !isActive) false else settings.startMuted,
+                        showControls = true,
+                        loop = isGif,
+                        onFullscreen = openFullscreen,
+                    )
+                    !controls && isActive -> InlineFeedVideo(
+                        video,
+                        startMuted = settings.startMuted,
+                        showControls = false,
+                        loop = true,
+                        onClick = { openFullscreen(0L) },
+                    )
+                    else -> VideoPoster(video, blurred = false, onClick = {
+                        if (controls) userStarted = true else openFullscreen(0L)
+                    })
                 }
             }
         }
