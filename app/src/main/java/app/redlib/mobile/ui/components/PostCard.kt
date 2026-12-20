@@ -19,6 +19,10 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.outlined.Comment
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Bookmark
+import androidx.compose.material.icons.outlined.BookmarkBorder
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import app.redlib.mobile.ui.nav.LocalAppContainer
 import androidx.compose.material.icons.filled.PushPin
 import androidx.compose.material.icons.outlined.ArrowUpward
 import androidx.compose.material.icons.outlined.Collections
@@ -243,9 +247,26 @@ fun PostFooter(post: Post) {
         Spacer(Modifier.width(16.dp))
         Stat(Icons.AutoMirrored.Outlined.Comment, post.commentCount.ifBlank { "0" })
         Spacer(Modifier.weight(1f))
+        SaveButton(post)
         IconButton(onClick = { navigator.share(navigator.redditUrl(post.permalink), post.title) }) {
             Icon(Icons.Outlined.Share, "Share", tint = muted, modifier = Modifier.size(20.dp))
         }
+    }
+}
+
+/** Bookmark toggle; saved posts are kept on this phone (see SavedStore). */
+@Composable
+fun SaveButton(post: Post, modifier: Modifier = Modifier, iconSize: androidx.compose.ui.unit.Dp = 20.dp) {
+    val container = LocalAppContainer.current
+    val savedIds by container.saved.savedIds.collectAsStateWithLifecycle()
+    val isSaved = post.id in savedIds
+    IconButton(onClick = { container.saved.toggle(post) }, modifier = modifier) {
+        Icon(
+            if (isSaved) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+            if (isSaved) "Unsave" else "Save",
+            tint = if (isSaved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+            modifier = Modifier.size(iconSize),
+        )
     }
 }
 
@@ -261,12 +282,18 @@ fun Stat(icon: ImageVector, value: String) {
 @Composable
 fun PostOverflowMenu(post: Post) {
     val navigator = LocalNavigator.current
+    val container = LocalAppContainer.current
+    val savedIds by container.saved.savedIds.collectAsStateWithLifecycle()
     var open by remember { mutableStateOf(false) }
     Box {
         IconButton(onClick = { open = true }) {
             Icon(Icons.Outlined.MoreVert, "More", tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(20.dp))
         }
         DropdownMenu(expanded = open, onDismissRequest = { open = false }) {
+            DropdownMenuItem(
+                text = { Text(if (post.id in savedIds) "Unsave" else "Save") },
+                onClick = { open = false; container.saved.toggle(post) },
+            )
             if (!post.isProfilePost) {
                 DropdownMenuItem(text = { Text("Go to ${post.communityLabel}") }, onClick = { open = false; navigator.openSubreddit(post.community) })
             }
@@ -286,7 +313,7 @@ fun CompactPostRow(post: Post, settings: AppSettings, showCommunity: Boolean) {
     Column(Modifier.fillMaxWidth().clickable { navigator.openPost(post.permalink, post) }) {
         Row(Modifier.padding(start = 14.dp, top = 10.dp, bottom = 6.dp, end = 12.dp)) {
             Column(Modifier.weight(1f)) {
-                PostMetaRow(post, showCommunity)
+                PostMetaRow(post, showCommunity, trailing = { PostOverflowMenu(post) })
                 Spacer(Modifier.height(4.dp))
                 Text(post.title, style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), maxLines = 4, overflow = TextOverflow.Ellipsis)
                 PostTags(post, Modifier.padding(top = 4.dp))

@@ -40,6 +40,7 @@ with Redlib's privacy.
 - **Comments:** threaded with coloured depth lines, tap to collapse, OP / MOD / ADMIN badges, continue-thread, load-more, single-thread view.
 - **Video:** autoplay (Off / Wi-Fi only / Always). One muted, looping player in feeds, a tap-to-unmute speaker button, and fullscreen playback.
 - **Communities:** subscribe locally, import your subscriptions from Redlib's web settings, filter communities out of feeds, and follow users.
+- **Saved posts:** bookmark any post from its card, menu or page, and find them all under Communities → Saved posts. Kept on your phone, since Redlib has no accounts.
 - **Search:** posts or communities, with sort and time filters, sitewide or within one subreddit.
 - **Media viewer:** pinch and double-tap zoom, swipe through galleries, save to `Pictures/Redlib`, share.
 - **Links:** Reddit links in posts, comments and other apps (reddit.com, old.reddit, redd.it, i.redd.it, `/s/` share links) open in-app via your instance.

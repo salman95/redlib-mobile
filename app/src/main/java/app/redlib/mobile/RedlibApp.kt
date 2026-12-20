@@ -11,11 +11,13 @@ import coil.decode.ImageDecoderDecoder
 import coil.disk.DiskCache
 import coil.memory.MemoryCache
 import app.redlib.mobile.data.net.RedlibClient
+import app.redlib.mobile.data.prefs.SavedStore
 import app.redlib.mobile.data.prefs.SettingsStore
 import app.redlib.mobile.data.repo.RedlibRepository
 
 class AppContainer(app: Application) {
     val settings = SettingsStore(app)
+    val saved = SavedStore(app)
     val client = RedlibClient(settings)
     val repository = RedlibRepository(client)
 

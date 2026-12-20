@@ -26,6 +26,7 @@ object Routes {
     const val SUBREDDIT = "r/{name}"
     const val POST = "post?path={path}"
     const val USER = "u/{name}"
+    const val SAVED = "saved"
 
     val topLevel = setOf(HOME, COMMUNITIES, SEARCH, SETTINGS)
 
@@ -79,6 +80,10 @@ class AppNavigator(
 
     fun openSearch(query: String = "", subreddit: String? = null) {
         nav.navigate(Routes.search(query, subreddit))
+    }
+
+    fun openSaved() {
+        nav.navigate(Routes.SAVED)
     }
 
     fun openMedia(request: MediaRequest) = onMedia(request)

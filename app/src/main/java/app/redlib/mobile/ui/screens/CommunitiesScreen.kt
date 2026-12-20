@@ -15,6 +15,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowForward
 import androidx.compose.material.icons.automirrored.filled.TrendingUp
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material.icons.outlined.Home
 import androidx.compose.material.icons.outlined.Public
 import androidx.compose.material.icons.outlined.Search
@@ -56,6 +57,7 @@ fun CommunitiesScreen() {
     val container = LocalAppContainer.current
     val navigator = LocalNavigator.current
     val settings by container.settings.settings.collectAsStateWithLifecycle()
+    val savedPosts by container.saved.saved.collectAsStateWithLifecycle()
     var query by rememberSaveable { mutableStateOf("") }
     val snackbar = remember { SnackbarHostState() }
     val scope = rememberCoroutineScope()
@@ -109,6 +111,14 @@ fun CommunitiesScreen() {
                     headlineContent = { Text("All") },
                     leadingContent = { Icon(Icons.Outlined.Public, null) },
                     modifier = Modifier.clickableRow { navigator.openSubreddit("all") },
+                )
+            }
+            item(key = "feed_saved") {
+                ListItem(
+                    headlineContent = { Text("Saved posts") },
+                    supportingContent = { Text(if (savedPosts.isEmpty()) "Bookmark posts to keep them here" else "${savedPosts.size} saved") },
+                    leadingContent = { Icon(Icons.Outlined.BookmarkBorder, null) },
+                    modifier = Modifier.clickableRow { navigator.openSaved() },
                 )
             }
             item(key = "subs_header") { SectionHeader("Subscribed (${settings.subscriptions.size})") }

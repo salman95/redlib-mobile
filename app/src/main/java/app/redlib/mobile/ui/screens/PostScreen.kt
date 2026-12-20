@@ -73,6 +73,7 @@ import app.redlib.mobile.ui.components.MoreCommentsRow
 import app.redlib.mobile.ui.components.PostMetaRow
 import app.redlib.mobile.ui.components.PostTags
 import app.redlib.mobile.ui.components.RichContent
+import app.redlib.mobile.ui.components.SaveButton
 import app.redlib.mobile.ui.components.SensitiveGate
 import app.redlib.mobile.ui.components.SortMenuButton
 import app.redlib.mobile.ui.components.Stat
@@ -121,6 +122,7 @@ fun PostScreen(path: String) {
                     }
                 },
                 actions = {
+                    if (post != null) SaveButton(post, iconSize = 24.dp)
                     SortMenuButton(CommentSorts, state.sort, onSelect = { s, _ -> vm.setSort(s) }, timeframeSorts = emptySet())
                     if (post != null) {
                         Box {
@@ -241,6 +243,7 @@ private fun PostDetail(post: Post, settings: AppSettings) {
             }
             Stat(Icons.AutoMirrored.Outlined.Comment, post.commentCount.ifBlank { "0" })
             Spacer(Modifier.weight(1f))
+            SaveButton(post, iconSize = 24.dp)
             IconButton(onClick = { navigator.share(navigator.redditUrl(post.permalink), post.title) }) {
                 Icon(Icons.Outlined.Share, "Share", tint = MaterialTheme.colorScheme.onSurfaceVariant)
             }

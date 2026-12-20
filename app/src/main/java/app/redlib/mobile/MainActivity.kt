@@ -37,6 +37,7 @@ import app.redlib.mobile.ui.screens.CommunitiesScreen
 import app.redlib.mobile.ui.screens.HomeScreen
 import app.redlib.mobile.ui.screens.MediaViewer
 import app.redlib.mobile.ui.screens.PostScreen
+import app.redlib.mobile.ui.screens.SavedScreen
 import app.redlib.mobile.ui.screens.SearchScreen
 import app.redlib.mobile.ui.screens.SettingsScreen
 import app.redlib.mobile.ui.screens.SetupScreen
@@ -143,6 +144,7 @@ private fun AppRoot(container: AppContainer, pendingLink: MutableStateFlow<Strin
             detail(Routes.USER, listOf(navArgument("name") { type = NavType.StringType })) { entry ->
                 UserScreen(entry.arguments?.getString("name").orEmpty())
             }
+            detail(Routes.SAVED) { SavedScreen() }
             detail(Routes.POST, listOf(navArgument("path") { type = NavType.StringType; defaultValue = "" })) { entry ->
                 PostScreen(entry.arguments?.getString("path").orEmpty())
             }
