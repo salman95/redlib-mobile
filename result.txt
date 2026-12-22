@@ -1,0 +1,25 @@
+Performing Streamed Install
+Success
+
+PASS v1.0.8 setup screen 
+PASS v1.0.8 feed 
+PASS v1.0.8 saved one post 
+=== updating: Performing Streamed Install
+Success
+
+PASS update keeps the instance and loads the feed 
+PASS update keeps saved posts 
+PASS saved posts screen 
+FAIL post with comments missing ['Nested reply']
+   on screen: ['r/Android', ' · ', 'u/asker', ' · 2d ago', 'Pixel 9', 'Which phone should I buy?', 'Question', 'I need a phone with a great camera and r/GooglePixel says Pixel.\nThoughts?', 'Quoted text', '•', 'Option one', '•', 'Option two', 'adb devices\n  list', 'Secret: it is a Pixel ￼', 'Phone', 'Price', 'Pixel', '$799', '1.5k', '97%', '42', 'Unsave', 'Share', 'asker', 'OP', ' · 1d ago · edited', ' 250', 'Top level reply', 'Back', 'r/Android', '42 comments · Top', 'Unsave', 'Sort', 'More']
+PASS settings 
+PASS test connection 
+PASS search tab 
+PASS search results 
+PASS reddit user link 
+PASS share link through redirect 
+PASS error page 
+PASS subreddit link 
+no crashes
+still running: True
+RESULT FAILED ['post with comments']
