@@ -1,0 +1,139 @@
++ mkdir -p out
+++ find ../iosApp/build/Build/Products -maxdepth 2 -name Redlib.app
+++ head -1
++ APP=../iosApp/build/Build/Products/Debug-iphonesimulator/Redlib.app
+++ xcrun simctl list devices available -j
+++ python3 -c 'import json,sys; d=json.load(sys.stdin)['\''devices'\'']; print([x['\''udid'\''] for k,v in sorted(d.items()) if '\''iOS'\'' in k for x in v if x['\''name'\''].startswith('\''iPhone'\'')][-1])'
++ UDID=2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
++ xcrun simctl boot 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
++ xcrun simctl bootstatus 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -b
++ tail -1
+
++ xcrun simctl install 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE ../iosApp/build/Build/Products/Debug-iphonesimulator/Redlib.app
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE defaults write com.apple.launchservices.schemeapproval 'com.apple.CoreSimulator.CoreSimulatorBridge-->redlib' app.redlib.mobile
++ xcrun simctl shutdown 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
++ xcrun simctl boot 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE
++ xcrun simctl bootstatus 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE -b
++ tail -1
+
++ A=app.redlib.mobile
++ xcrun simctl launch 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE app.redlib.mobile
+app.redlib.mobile: 29377
++ s 01_setup 12
++ sleep 12
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/01_setup.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/01_setup.png
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ grep -c app.redlib.mobile
++ sed 's/^/01_setup running: /'
+01_setup running: 1
++ xcrun simctl terminate 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE app.redlib.mobile
++ xcrun simctl launch 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE app.redlib.mobile -instance_url http://127.0.0.1:8080 -autoplay ALWAYS
+app.redlib.mobile: 30789
++ s 02_home 15
++ sleep 15
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/02_home.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/02_home.png
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ grep -c app.redlib.mobile
++ sed 's/^/02_home running: /'
+02_home running: 1
++ i=3
++ for l in redlib://r/Android/comments/1abcde/x/ redlib://r/EarthPorn/comments/1gal01/x/ redlib://user/spez '"redlib://open?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FAndroid%2Fs%2FAbC"' redlib://r/Android 'redlib://search?q=rust'
++ xcrun simctl openurl 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE redlib://r/Android/comments/1abcde/x/
++ s 03_link 14
++ sleep 14
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/03_link.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/03_link.png
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ grep -c app.redlib.mobile
++ sed 's/^/03_link running: /'
+03_link running: 1
++ i=4
++ for l in redlib://r/Android/comments/1abcde/x/ redlib://r/EarthPorn/comments/1gal01/x/ redlib://user/spez '"redlib://open?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FAndroid%2Fs%2FAbC"' redlib://r/Android 'redlib://search?q=rust'
++ xcrun simctl openurl 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE redlib://r/EarthPorn/comments/1gal01/x/
++ s 04_link 14
++ sleep 14
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/04_link.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/04_link.png
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ grep -c app.redlib.mobile
++ sed 's/^/04_link running: /'
+04_link running: 1
++ i=5
++ for l in redlib://r/Android/comments/1abcde/x/ redlib://r/EarthPorn/comments/1gal01/x/ redlib://user/spez '"redlib://open?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FAndroid%2Fs%2FAbC"' redlib://r/Android 'redlib://search?q=rust'
++ xcrun simctl openurl 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE redlib://user/spez
++ s 05_link 14
++ sleep 14
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/05_link.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/05_link.png
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ grep -c app.redlib.mobile
++ sed 's/^/05_link running: /'
+05_link running: 1
++ i=6
++ for l in redlib://r/Android/comments/1abcde/x/ redlib://r/EarthPorn/comments/1gal01/x/ redlib://user/spez '"redlib://open?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FAndroid%2Fs%2FAbC"' redlib://r/Android 'redlib://search?q=rust'
++ xcrun simctl openurl 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE 'redlib://open?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FAndroid%2Fs%2FAbC'
++ s 06_link 14
++ sleep 14
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/06_link.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/06_link.png
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ grep -c app.redlib.mobile
++ sed 's/^/06_link running: /'
+06_link running: 1
++ i=7
++ for l in redlib://r/Android/comments/1abcde/x/ redlib://r/EarthPorn/comments/1gal01/x/ redlib://user/spez '"redlib://open?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FAndroid%2Fs%2FAbC"' redlib://r/Android 'redlib://search?q=rust'
++ xcrun simctl openurl 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE redlib://r/Android
++ s 07_link 14
++ sleep 14
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/07_link.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/07_link.png
++ grep -c app.redlib.mobile
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ sed 's/^/07_link running: /'
+07_link running: 1
++ i=8
++ for l in redlib://r/Android/comments/1abcde/x/ redlib://r/EarthPorn/comments/1gal01/x/ redlib://user/spez '"redlib://open?url=https%3A%2F%2Fwww.reddit.com%2Fr%2FAndroid%2Fs%2FAbC"' redlib://r/Android 'redlib://search?q=rust'
++ xcrun simctl openurl 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE 'redlib://search?q=rust'
++ s 08_link 14
++ sleep 14
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/08_link.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/08_link.png
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ grep -c app.redlib.mobile
++ sed 's/^/08_link running: /'
+08_link running: 1
++ i=9
++ xcrun simctl terminate 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE app.redlib.mobile
++ xcrun simctl launch 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE app.redlib.mobile -instance_url http://127.0.0.1:8080 -theme_mode DARK -layout COMPACT
+app.redlib.mobile: 35918
++ s 09_dark_compact 10
++ sleep 10
++ xcrun simctl io 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE screenshot out/09_dark_compact.png
+Detected file type from extension: PNG
+Note: No display specified. Defaulting to display: 345B777F-80B0-408B-85D1-18C4DD8E6B5E (screenID: 1, name: LCD)
+Wrote screenshot to: /Users/runner/work/redlib-mobile/redlib-mobile/smoke/out/09_dark_compact.png
++ xcrun simctl spawn 2842ADE0-EA39-4B18-B79F-3874B9EB5ECE launchctl list
++ grep -c app.redlib.mobile
++ sed 's/^/09_dark_compact running: /'
+09_dark_compact running: 1
++ find /Users/runner/Library/Logs/DiagnosticReports -name 'Redlib*' -newer ios.sh -exec head -c 6000 '{}' ';'
++ wc -c out/crash.txt
+       0 out/crash.txt
