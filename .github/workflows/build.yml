@@ -50,6 +50,8 @@ jobs:
   ios:
     name: iOS
     runs-on: macos-latest
+    # Experimental: a broken iOS build shows up here but doesn't hold up Android releases.
+    continue-on-error: true
     steps:
       - uses: actions/checkout@v4
 
