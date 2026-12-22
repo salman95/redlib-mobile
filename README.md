@@ -4,7 +4,7 @@
 
 # Redlib Mobile
 
-**A native Android app for your self-hosted [Redlib](https://github.com/redlib-org/redlib) instance.**
+**A native Android (and experimental iPhone) app for your self-hosted [Redlib](https://github.com/redlib-org/redlib) instance.**
 
 Browse Reddit with a proper mobile UI while every request, image and video goes through *your* server.
 No account, no ads, no tracking, and your phone never talks to Reddit.
@@ -73,24 +73,30 @@ The app sends Redlib's preference cookies with every request (layout, HLS video,
 ## How it works
 
 Redlib has no JSON API, so the app downloads the same HTML pages a browser would and parses them with
-[jsoup](https://jsoup.org) into posts, comments and media. Jetpack Compose then renders them. Images and video are loaded from the instance's
+[Ksoup](https://github.com/fleeksoft/ksoup) into posts, comments and media. Compose Multiplatform then renders them. Images and video are loaded from the instance's
 proxied `/img`, `/preview` and `/hls` routes, so nothing is fetched from Reddit directly.
 
 Subscriptions are stored on the phone and the Home feed is requested as `/r/sub1+sub2+…`, just as Redlib does itself.
 
 ## Building from source
 
-Requires JDK 17 and the Android SDK (Android Studio Ladybug or newer works out of the box).
+Android and iOS share almost everything: the parser, networking, storage and all screens live in `shared/`.
+
+**Android** needs JDK 17+ and the Android SDK (a current Android Studio works out of the box).
 
 ```bash
-./gradlew testDebugUnitTest   # parser and link-routing tests
-./gradlew assembleDebug       # app/build/outputs/apk/debug/
-./gradlew assembleRelease     # app/build/outputs/apk/release/
+./gradlew :shared:testAndroidHostTest    # parser, link-routing and storage tests
+./gradlew :androidApp:assembleDebug      # androidApp/build/outputs/apk/debug/
+./gradlew :androidApp:assembleRelease    # androidApp/build/outputs/apk/release/
 ```
 
 Without the keystore password, builds are signed with your local debug key. That's fine for personal use.
 
-**Forking with your own signing key:** replace `app/signing/redlib.jks` with your own PKCS12 keystore (alias `redlib`,
+**iOS** needs a Mac with Xcode and JDK 17+. Open `iosApp/iosApp.xcodeproj`, put your team ID in
+`iosApp/Configuration/Config.xcconfig` and press Run. Xcode builds the shared code by itself. GitHub Actions also
+builds an unsigned `.ipa` that AltStore, SideStore or Sideloadly can sign and install without a Mac.
+
+**Forking with your own signing key:** replace `androidApp/signing/redlib.jks` with your own PKCS12 keystore (alias `redlib`,
 same store and key password). Then add the password as the repository secret `REDLIB_KEYSTORE_PASSWORD`, or as the
 Gradle property `redlibKeystorePassword` locally. Pushes are built by GitHub Actions. Run the **Release APK** workflow
 to publish a build as a release.
@@ -99,29 +105,28 @@ to publish a build as a release.
 <summary>Project layout</summary>
 
 ```
-app/src/main/java/app/redlib/mobile/
-├── data/
-│   ├── parser/       RedlibParser (pages) + HtmlContent (markdown HTML → blocks)  ← pure JVM, unit tested
-│   ├── net/          OkHttp client: preference cookies, basic auth
-│   ├── repo/         Builds Redlib URLs for each screen
-│   ├── prefs/        Settings + subscriptions
-│   └── model/        Posts, comments, communities
-├── util/LinkResolver.kt   Routes any link to an in-app screen                    ← unit tested
-└── ui/
-    ├── screens/      Home, Subreddit, Post, User, Search, Communities, Settings, Setup, Media viewer
-    ├── components/   Post cards, comments, rich text, media, video player
-    ├── viewmodel/    Paged feeds, post + comments
-    ├── nav/ theme/   Navigation and Material 3 theme
+shared/src/
+├── commonMain/     Everything both apps share
+│   ├── data/       parser (pages → models), net (Ktor client), repo, prefs (settings, saved posts), model
+│   ├── util/       Link routing and URL helpers
+│   ├── ui/         Screens, components, view models, navigation, theme
+│   └── platform/   What each platform has to provide (Platform.kt)
+├── androidMain/    ExoPlayer, custom tabs, SharedPreferences, MediaStore
+├── iosMain/        AVPlayer, Safari view, NSUserDefaults, Photos
+└── commonTest/     Tests for the parser, links, URLs and storage, run on both platforms
+androidApp/         Android entry point, manifest, icons, signing
+iosApp/             Xcode project with a few lines of Swift
 ```
 
-Stack: Kotlin · Jetpack Compose (Material 3) · Navigation Compose · OkHttp · jsoup · Coil · Media3 ExoPlayer
+Stack: Kotlin · Compose Multiplatform (Material 3) · Navigation Compose · Ktor · Ksoup · Coil · Media3 ExoPlayer / AVPlayer
 </details>
 
 ## Limitations
 
 - **Read-only.** Redlib has no accounts, so there's no voting, posting or inbox.
-- **HTML parsing.** A major Redlib template change could need a parser update. The test fixtures in
-  `app/src/test/resources/fixtures` document the markup the app expects. Issues and PRs welcome.
+- **HTML parsing.** A major Redlib template change could need a parser update. The fixtures in
+  `shared/src/commonTest` document the markup the app expects. Issues and PRs welcome.
+- **iPhone version is experimental.** Animated GIF images show a still frame, and iOS doesn't let apps take over reddit.com links. Use a Shortcut that opens `redlib://open?url=<link>` instead.
 - Feed gallery previews use Redlib's thumbnail. Open the post for full images.
 
 ## License

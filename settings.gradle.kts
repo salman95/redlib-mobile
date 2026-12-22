@@ -6,7 +6,6 @@ pluginManagement {
     }
 }
 dependencyResolutionManagement {
-    repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)
     repositories {
         google()
         mavenCentral()
@@ -14,4 +13,8 @@ dependencyResolutionManagement {
 }
 
 rootProject.name = "RedlibMobile"
-include(":app")
+enableFeaturePreview("TYPESAFE_PROJECT_ACCESSORS")
+
+// The iOS app is an Xcode project in iosApp/ that builds and embeds :shared.
+include(":shared")
+include(":androidApp")

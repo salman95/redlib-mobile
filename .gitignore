@@ -4,7 +4,12 @@
 /.idea/
 .DS_Store
 /build/
-/app/build/
+/androidApp/build/
+/shared/build/
+.kotlin/
+xcuserdata/
+/iosApp/build/
+*.xcuserstate
 /captures/
 .externalNativeBuild/
 .cxx/

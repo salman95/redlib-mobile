@@ -1,6 +1,6 @@
 name: Release APK
 
-# Publishes the APK from an existing successful "Build APK" run as a GitHub release,
+# Publishes the APK (and the iOS .ipa, if that run made one) from an existing successful "Build APK" run as a GitHub release,
 # so the release contains exactly the file that was already built and tested.
 on:
   workflow_dispatch:
@@ -34,20 +34,23 @@ jobs:
           echo "version=1.0.$NUMBER" >> "$GITHUB_OUTPUT"
           echo "sha=$SHA" >> "$GITHUB_OUTPUT"
 
-      - name: Download its APKs
+      - name: Download its files
         run: |
           gh run download "${{ steps.run.outputs.id }}" -n redlib-mobile-apks -D out
           find out -name '*.apk'
           cp "$(find out -path '*release*' -name '*.apk' | head -1)" "redlib-mobile-v${{ steps.run.outputs.version }}.apk"
           cp "$(find out -path '*debug*' -name '*.apk' | head -1)" "redlib-mobile-v${{ steps.run.outputs.version }}-debug.apk"
+          if gh run download "${{ steps.run.outputs.id }}" -n redlib-mobile-ios -D ios; then
+            cp ios/*.ipa "redlib-mobile-v${{ steps.run.outputs.version }}-ios-unsigned.ipa"
+          fi
 
       - name: Create the release
         run: |
           V="${{ steps.run.outputs.version }}"
           cat > notes.md <<'EOF'
-          Native Android client for a self-hosted Redlib instance (polak14 fork).
+          Native Android and iOS client for a self-hosted Redlib instance (polak14 fork).
 
-          **Install:** download `redlib-mobile-vVERSION.apk` below and open it on your phone.
+          **Android:** download `redlib-mobile-vVERSION.apk` below and open it on your phone.
           Releases are signed with the same key, so this installs as an update over v1.0.6 and later.
 
           ### Included
@@ -58,9 +61,15 @@ jobs:
           - Video autoplay (Off / Wi-Fi only / Always) with mute and unmute
           - Fullscreen media viewer with zoom and save
           EOF
+          FILES=("redlib-mobile-v$V.apk" "redlib-mobile-v$V-debug.apk")
+          IPA="redlib-mobile-v$V-ios-unsigned.ipa"
+          if [ -f "$IPA" ]; then
+            FILES+=("$IPA")
+            printf '\n**iPhone (experimental):** install `%s` with AltStore, SideStore or Sideloadly, which sign it with your Apple ID.\n' "$IPA" >> notes.md
+          fi
           sed -i "s/VERSION/$V/g" notes.md
           gh release create "v$V" \
-            "redlib-mobile-v$V.apk" "redlib-mobile-v$V-debug.apk" \
+            "${FILES[@]}" \
             --target "${{ steps.run.outputs.sha }}" \
             --title "Redlib Mobile v$V" \
             --notes-file notes.md \
