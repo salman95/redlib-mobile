@@ -9,6 +9,10 @@ on:
         description: "Build APK run ID to publish (blank = latest successful build on main)"
         required: false
         default: ""
+      changes:
+        description: "What's new (Markdown, optional)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -45,6 +49,8 @@ jobs:
           fi
 
       - name: Create the release
+        env:
+          CHANGES: ${{ inputs.changes }}
         run: |
           V="${{ steps.run.outputs.version }}"
           cat > notes.md <<'EOF'
@@ -61,11 +67,15 @@ jobs:
           - Video autoplay (Off / Wi-Fi only / Always) with mute and unmute
           - Fullscreen media viewer with zoom and save
           EOF
+          if [ -n "$CHANGES" ]; then
+            { printf "### What's new\n%s\n\n" "$CHANGES"; cat notes.md; } > with-changes.md
+            mv with-changes.md notes.md
+          fi
           FILES=("redlib-mobile-v$V.apk" "redlib-mobile-v$V-debug.apk")
           IPA="redlib-mobile-v$V-ios-unsigned.ipa"
           if [ -f "$IPA" ]; then
             FILES+=("$IPA")
-            printf '\n**iPhone (experimental):** install `%s` with AltStore, SideStore or Sideloadly, which sign it with your Apple ID.\n' "$IPA" >> notes.md
+            printf '\n**iPhone (experimental):** install `%s` with AltStore, SideStore or Sideloadly, which sign it with your Apple ID. It has only been tried in a simulator so far, so please report problems.\n' "$IPA" >> notes.md
           fi
           sed -i "s/VERSION/$V/g" notes.md
           gh release create "v$V" \
