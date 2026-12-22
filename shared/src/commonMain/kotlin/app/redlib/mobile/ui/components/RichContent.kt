@@ -229,8 +229,9 @@ private fun buildRichAnnotatedString(
                 if (i in revealed) {
                     addStyle(SpanStyle(background = colors.surfaceContainerHighest), s, e)
                 } else {
-                    addStyle(SpanStyle(color = colors.onSurfaceVariant, background = colors.onSurfaceVariant), s, e)
-                    addLink(LinkAnnotation.Clickable("spoiler$i") { onSpoiler(i) }, s, e)
+                    // The style must be on the link itself, or the theme's link colour makes the text readable.
+                    val hidden = SpanStyle(color = colors.onSurfaceVariant, background = colors.onSurfaceVariant)
+                    addLink(LinkAnnotation.Clickable("spoiler$i", TextLinkStyles(hidden)) { onSpoiler(i) }, s, e)
                 }
             }
         }

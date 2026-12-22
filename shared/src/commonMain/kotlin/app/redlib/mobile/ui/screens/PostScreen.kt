@@ -171,7 +171,11 @@ fun PostScreen(path: String) {
                         }
                     }
                 }
-                item(key = "_divider") { HorizontalDivider(Modifier.padding(top = 4.dp)) }
+                // Only below a post: otherwise the list would stay anchored to the divider, and a post
+                // that loads later would appear scrolled past its title.
+                if (post != null) {
+                    item(key = "_divider") { HorizontalDivider(Modifier.padding(top = 4.dp)) }
+                }
                 when {
                     state.isLoading && state.comments.isEmpty() -> item(key = "_loading") {
                         if (post == null) LoadingState() else LinearProgressIndicator(Modifier.fillMaxWidth().padding(16.dp))

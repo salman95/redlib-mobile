@@ -106,7 +106,8 @@ class FeedViewModel(
                     it.copy(
                         items = it.items + fresh,
                         isLoadingMore = false,
-                        endReached = page.after == null || page.items.isEmpty(),
+                        // The same cursor again means the server has nothing new.
+                        endReached = page.after == null || page.after == cursor || page.items.isEmpty(),
                     )
                 }
             } catch (e: CancellationException) {
