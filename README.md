@@ -31,7 +31,7 @@ with Redlib's privacy.
 | Traffic goes through your server | ✅ | ✅ |
 | Native, app-style UI | — | ✅ |
 | Inline video autoplay with sound toggle | — | ✅ |
-| Opens reddit.com links from other apps | via redirect add-ons | ✅ built in |
+| Opens reddit.com links from other apps | via redirect add-ons | ✅ on Android, after a [one-time setting](#open-reddit-links-in-the-app) |
 
 ## Features
 
@@ -43,11 +43,13 @@ with Redlib's privacy.
 - **Saved posts:** bookmark any post from its card, menu or page, and find them all under Communities → Saved posts. Kept on your phone, since Redlib has no accounts.
 - **Search:** posts or communities, with sort and time filters, sitewide or within one subreddit.
 - **Media viewer:** pinch and double-tap zoom, swipe through galleries, save to `Pictures/Redlib`, share.
-- **Links:** Reddit links in posts, comments and other apps (reddit.com, old.reddit, redd.it, i.redd.it, `/s/` share links) open in-app via your instance.
+- **Links:** Reddit links in posts and comments, including `/s/` share links, open in-app via your instance. Links from other apps can too, [once you turn that on](#open-reddit-links-in-the-app).
 - **Looks:** Material You colours, light / dark / pure-black themes, NSFW and spoiler blur.
 - **Home-network friendly:** plain `http://` LAN addresses, HTTP basic auth for reverse proxies, user-installed CA certificates.
 
 ## Install
+
+### Android
 
 1. Download the latest **`redlib-mobile-v….apk`** from [**Releases**](https://github.com/salman95/redlib-mobile/releases/latest).
 2. Open it on your phone. Android will ask you, once, to allow installing apps from your browser.
@@ -55,13 +57,38 @@ with Redlib's privacy.
 
 Releases are all signed with the same key, so new versions install as updates.
 
+### iPhone (experimental)
+
+The iPhone app has only been tried in a simulator so far, so please [report problems](https://github.com/salman95/redlib-mobile/issues).
+
+1. Set up [AltStore](https://altstore.io), [SideStore](https://sidestore.io) or [Sideloadly](https://sideloadly.io).
+2. Download the latest **`redlib-mobile-v…-ios-unsigned.ipa`** from [**Releases**](https://github.com/salman95/redlib-mobile/releases/latest).
+3. Install it with the tool you chose, which signs it with your Apple ID. With a free Apple ID, it has to be refreshed every 7 days.
+4. Open the app, enter your instance address and tap **Connect**.
+
+### Open Reddit links in the app
+
+**Android** needs you to turn this on once, because only Reddit's own app can claim these links automatically:
+
+1. Go to *Android Settings → Apps → Redlib → Open by default* (called *Set as default* on some phones).
+2. Turn on **Open supported links**.
+3. Tap **Add link**, tick all the Reddit addresses and confirm.
+
+If links still open somewhere else:
+
+- **The official Reddit app is installed:** turn off supported links on its own *Open by default* page, then add them in Redlib.
+- **The link opens inside another app:** turn off that app's built-in browser, or share the link and choose Redlib.
+- **You typed or pasted the address into a browser:** it stays in the browser.
+
+**iPhone** only lets Reddit's own app claim `reddit.com` links, so tapping one can't open Redlib Mobile. The app does open
+`redlib://open?url=<encoded Reddit link>`, so you can make a Shortcut for the share sheet that passes links to it.
+
 ### Connecting tips
 
 - **Away from home:** reach your instance over a VPN (Tailscale, WireGuard) or a reverse-proxy domain.
 - **Password-protected proxy:** tick *"My instance asks for a username and password"*. Credentials are only ever sent to your instance.
 - **Self-signed HTTPS:** install your CA on the phone (*Settings → Security → Encryption & credentials → Install a certificate → CA certificate*).
 - **Bring your subscriptions:** in Redlib's web **Settings**, copy the *"restore your settings"* link, then paste it into the app's **Settings → Import subscriptions**.
-- **Open Reddit links in the app:** *Android Settings → Apps → Redlib → Open by default → Add link*.
 
 ## Compatibility
 
